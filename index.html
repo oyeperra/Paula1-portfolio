@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luxury Portfolio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght=300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:'Poppins',sans-serif;
+            scroll-behavior:smooth;
+        }
+        :root{
+            --bg:#0d0d0d;
+            --second:#171717;
+            --text:#ffffff;
+            --accent:#c1121f;
+            --pink:#ffb3c1;
+            --card: rgba(23, 23, 23, 0.7);
+            --card-border: rgba(255, 255, 255, 0.05);
+            --nav-bg: rgba(0, 0, 0, 0.4);
+            
+            /* ID BADGE SPECIFIC COLORS - Dark Mode */
+            --id-bg: linear-gradient(135deg, #1c1c1c 0%, #0a0a0a 100%);
+            --id-border: rgba(193, 18, 31, 0.4);
+            --id-shadow: rgba(0, 0, 0, 0.6);
+            --lanyard-bg: #111111;
+        }
+        .light-mode{
+            --bg:#f3f3f3;
+            --second:#ffffff;
+            --text:#111111;
+            --accent:#c1121f;
+            --pink:#ff8fab;
+            --card: rgba(255, 255, 255, 0.8);
+            --card-border: rgba(0, 0, 0, 0.05);
+            --nav-bg: rgba(255, 255, 255, 0.6);
+            
+            /* ID BADGE SPECIFIC COLORS - Light Mode */
+            --id-bg: linear-gradient(135deg, #ffffff 0%, #e0e0e0 100%);
+            --id-border: rgba(193, 18, 31, 0.2);
+            --id-shadow: rgba(0, 0, 0, 0.1);
+            --lanyard-bg: #222222;
+        }
+        
+        /* PRELOADER LOADING SCREEN STYLES */
+        #preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: #0d0d0d;
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.8s cubic-bezier(0.77, 0, 0.175, 1), visibility 0.8s;
+        }
+        .preloader-content {
+            text-align: center;
+            position: relative;
+        }
+        #welcome-text {
+            font-size: 32px;
+            font-weight: 600;
+            color: #ffffff;
+            letter-spacing: 1px;
+            border-right: 3px solid var(--accent);
+            white-space: nowrap;
+            overflow: hidden;
+            width: 0;
+            margin: 0 auto;
+        }
+        .preloader-accent-line {
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            margin-top: 15px;
+            transition: width 1.5s ease-in-out;
+            border-radius: 2px;
+            box-shadow: 0 0 10px rgba(193, 18, 31, 0.5);
+        }
+        .fade-out {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        
+        body{
+            background:var(--bg);
+            color:var(--text);
+            transition:.4s;
+            overflow-x: hidden;
+        }
+        /* Lock body scroll during preloader execution */
+        body.loading-active {
+            overflow: hidden;
+        }
+        
+        /* NAVBAR */
+        nav{
+            width:100%;
+            padding:20px 8%;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            position:fixed;
+            top:0;
+            z-index:1000;
+            backdrop-filter:blur(10px);
+            background: var(--nav-bg);
+            transition: background 0.4s;
+        }
+        .logo{
+            font-size:28px;
+            font-weight:700;
+            color:var(--accent);
+        }
+        nav ul{
+            display:flex;
+            gap:30px;
+            list-style:none;
+        }
+        nav ul li a{
+            color:var(--text);
+            text-decoration:none;
+            transition:.3s;
+        }
+        nav ul li a:hover{
+            color:var(--accent);
+        }
+        .toggle-btn{
+            padding:10px 18px;
+            border:none;
+            border-radius:30px;
+            background:var(--accent);
+            color:white;
+            cursor:pointer;
+            font-weight:600;
+        }
+        
+        /* HERO (SIDE-BY-SIDE LAYOUT) */
+        .hero{
+            min-height:100vh;
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap: 40px;
+            padding:120px 12% 60px 12%;
+            overflow: hidden;
+        }
+        .hero-content{
+            text-align: left;
+            flex: 1;
+        }
+        .hero-content h1{
+            font-size:75px;
+            line-height: 1.1;
+            margin-bottom:15px;
+        }
+        .hero-content span{
+            color:var(--accent);
+        }
+        .hero-content p{
+            font-size:22px;
+            color:#bcbcbc;
+        }
+
+        /* DETAILED SLOW HANGING ENTRY ANIMATION */
+        .id-badge-container {
+            perspective: 1500px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            position: relative;
+            top: -40px; 
+            transform-origin: top center;
+            opacity: 0; /* Starts hidden until preloader finishes */
+        }
+        
+        body:not(.loading-active) .id-badge-container {
+            animation: slowDropAndSwayEntrance 1.8s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+        }
+
+        /* Ang Tali / Lanyard */
+        .id-lanyard {
+            width: 6px;
+            height: 160px;
+            background: var(--lanyard-bg);
+            border-radius: 4px;
+            position: relative;
+            transform-origin: top center;
+            animation: lanyardSwing 6s ease-in-out infinite 1.8s;
+        }
+        
+        /* Ang clip connector */
+        .id-clip {
+            width: 26px;
+            height: 18px;
+            background: #222222;
+            border-radius: 4px 4px 0 0;
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        /* Ang ID CARD */
+        .id-badge {
+            width: 250px;
+            height: 380px;
+            background: var(--id-bg);
+            border: 2px solid var(--id-border);
+            border-radius: 18px;
+            padding: 25px;
+            position: relative;
+            box-shadow: 0 30px 60px var(--id-shadow), 0 0 15px rgba(193, 18, 31, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            transform-origin: top center;
+            animation: hangingBadge 6s ease-in-out infinite 1.8s;
+            transform-style: preserve-3d;
+        }
+        
+        .id-photo-frame {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            border: 3px solid var(--accent);
+            margin-top: 25px;
+            overflow: hidden;
+            background: #252525;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .id-photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .id-name {
+            font-size: 20px;
+            font-weight: 700;
+            margin-top: 18px;
+            color: var(--text);
+            letter-spacing: 1px;
+        }
+        .id-role {
+            font-size: 11px;
+            color: var(--accent);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 4px;
+        }
+        .id-divider {
+            width: 80%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            margin: 18px 0;
+        }
+        .id-details {
+            font-size: 11px;
+            color: #888;
+            text-align: center;
+            line-height: 18px;
+        }
+        .id-details span {
+            color: var(--text);
+            font-weight: 500;
+        }
+        .id-barcode {
+            margin-top: auto;
+            width: 100%;
+            height: 30px;
+            display: flex;
+            justify-content: center;
+            gap: 2px;
+            opacity: 0.7;
+        }
+        .id-barcode div { background: var(--text); width: 2px; height: 100%; }
+        .id-barcode div.thick { width: 4px; }
+        .id-barcode div.thin { width: 1px; }
+
+        /* INTERACTIVE 3D TILT EFFECT KAPAG HOVER */
+        .id-badge:hover {
+            transform: rotateX(15deg) rotateY(-10deg) translateY(-5px) !important;
+            box-shadow: 0 45px 80px rgba(0, 0, 0, 0.7), 0 0 25px rgba(193, 18, 31, 0.25);
+        }
+
+        /* KEYFRAMES NG MABAGAL NA HULOG AT SWING SA GILID */
+        @keyframes slowDropAndSwayEntrance {
+            0% { transform: translateY(-750px) rotate(-15deg); opacity: 0; }
+            40% { transform: translateY(-300px) rotate(8deg); opacity: 1; }
+            70% { transform: translateY(-30px) rotate(-4deg); }
+            85% { transform: translateY(5px) rotate(2deg); }
+            100% { transform: translateY(0) rotate(0deg); opacity: 1; }
+        }
+        @keyframes lanyardSwing {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(0.8deg); }
+            75% { transform: rotate(-0.8deg); }
+        }
+        @keyframes hangingBadge {
+            0% { transform: rotateX(0deg) translateY(0); }
+            33% { transform: rotateX(2deg) rotateY(1.5deg) translateY(-4px); }
+            66% { transform: rotateX(1deg) rotateY(-1.5deg) translateY(-6px); }
+            100% { transform: rotateX(0deg) translateY(0); }
+        }
+
+        /* SCROLL REVEAL ANIMATION STYLE */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 1s ease-out;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* GLOBAL SECTION HEADINGS */
+        section{ padding:100px 10%; }
+        .title{
+            text-align:center;
+            font-size:55px;
+            color:var(--text);
+            margin-bottom:60px;
+            font-weight: 700;
+            letter-spacing: -1px;
+            position: relative;
+        }
+        .title span { color: var(--accent); }
+        .title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 4px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        /* PREMIUM & FORMAL ABOUT US SECTION */
+        .about-box{
+            background: var(--card);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 60px 50px;
+            border-radius: 24px;
+            border: 1px solid var(--card-border);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255,255,255,0.05);
+            text-align: left;
+            max-width: 950px;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+        }
+        .about-box::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(193, 18, 31, 0.08) 0%, transparent 60%);
+            pointer-events: none;
+        }
+        
+        /* Header Group inside About Box to handle CV option alignment */
+        .about-header-group {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .about-tag {
+            color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: 3px; font-size: 14px; display: inline-block;
+        }
+        
+        /* PREMIUM DOWNLOAD CV OPTION BUTTON */
+        .cv-download-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 22px;
+            background: rgba(193, 18, 31, 0.06);
+            border: 1px solid rgba(193, 18, 31, 0.3);
+            border-radius: 30px;
+            color: var(--text);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+            position: relative;
+            overflow: hidden;
+            z-index: 2;
+        }
+        .cv-download-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: var(--accent);
+            transition: transform 0.3s ease, fill 0.3s ease;
+        }
+        .cv-download-btn:hover {
+            color: #ffffff;
+            background: var(--accent);
+            border-color: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(193, 18, 31, 0.3);
+        }
+        .cv-download-btn:hover svg {
+            fill: #ffffff;
+            transform: translateY(2px);
+        }
+
+        .about-box h3 { font-size: 32px; font-weight: 600; line-height: 1.3; margin-bottom: 25px; color: var(--text); }
+        .about-box p { font-size: 16px; line-height: 1.8; color: #b3b3b3; font-weight: 300; margin-bottom: 30px; }
+        
+        /* Pormal Sub-sections Layout */
+        .about-details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding-top: 30px;
+        }
+        .about-detail-item h4 {
+            font-size: 16px;
+            color: var(--text);
+            font-weight: 600;
+            margin-bottom: 10px;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .about-detail-item h4::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: var(--accent);
+            border-radius: 50%;
+        }
+        .about-detail-item p {
+            font-size: 14px;
+            color: #888888;
+            line-height: 1.6;
+            margin-bottom: 0;
+        }
+
+        /* ANIMATED SKILLS SECTION */
+        .skills-container{
+            display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+            gap:30px;
+            max-width: 1100px;
+            margin: 0 auto;
+            perspective: 1000px;
+        }
+        .skill-card{
+            background: var(--card);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--card-border);
+            padding: 40px 30px;
+            border-radius: 20px;
+            text-align: center;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.5s cubic-bezier(0.1, 0.8, 0.2, 1), box-shadow 0.5s ease, border-color 0.5s ease;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .skill-icon-wrap {
+            width: 70px; height: 70px; background: rgba(193,18,31,0.1); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; margin: 0 auto 25px auto;
+            color: var(--accent); font-size: 24px; font-weight: bold; transition: 0.5s ease; transform: translateZ(30px);
+        }
+        .skill-card h3{ font-size: 22px; margin-bottom:12px; color: var(--text); font-weight: 600; transform: translateZ(20px); }
+        .skill-card p{ font-size: 14px; color: #888; line-height: 1.6; transform: translateZ(10px); }
+        .skill-card:hover{
+            transform: translateY(-10px) rotateX(10deg) rotateY(5deg);
+            border-color: rgba(193, 18, 31, 0.3);
+            box-shadow: 0 20px 45px rgba(193, 18, 31, 0.15), 0 0 20px rgba(0, 0, 0, 0.4);
+        }
+        .skill-card:hover .skill-icon-wrap { background: var(--accent); color: white; transform: translateZ(40px) scale(1.1); }
+
+        /* EXPERIENCES & CERTIFICATIONS MODULE */
+        .xp-cert-section { background: var(--second); }
+        .toggle-container {
+            display: flex; background: rgba(0, 0, 0, 0.2); border: 1px solid var(--card-border); width: fit-content; margin: 0 auto 50px auto; padding: 6px; border-radius: 40px; position: relative; z-index: 5;
+        }
+        .toggle-tab-btn {
+            padding: 12px 35px; background: none; border: none; color: #888; font-size: 16px; font-weight: 600; cursor: pointer; border-radius: 30px; position: relative; z-index: 2; transition: color 0.4s ease;
+        }
+        .toggle-tab-btn.active { color: white; }
+        .slider-pill {
+            position: absolute; top: 6px; left: 6px; width: 175px; height: calc(100% - 12px); background: var(--accent); border-radius: 30px; z-index: 1; transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55), width 0.4s ease; box-shadow: 0 5px 15px rgba(193, 18, 31, 0.4);
+        }
+        .content-panel { display: none; opacity: 0; transform: translateY(20px); transition: opacity 0.5s ease, transform 0.5s ease; max-width: 900px; margin: 0 auto; }
+        .content-panel.active-panel { display: block; opacity: 1; transform: translateY(0); animation: panelFadeIn 0.6s forwards; }
+        @keyframes panelFadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .timeline { position: relative; border-left: 2px solid var(--card-border); padding-left: 30px; margin-left: 20px; }
+        .timeline-item { position: relative; margin-bottom: 40px; }
+        .timeline-item::before { content: ''; position: absolute; left: -41px; top: 5px; width: 20px; height: 20px; background: var(--bg); border: 4px solid var(--accent); border-radius: 50%; z-index: 2; box-shadow: 0 0 10px rgba(193,18,31,0.5); }
+        .timeline-date { font-size: 14px; color: var(--accent); font-weight: 700; margin-bottom: 5px; text-transform: uppercase; }
+        .timeline-box { background: var(--card); border: 1px solid var(--card-border); padding: 30px; border-radius: 18px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        .timeline-box h4 { font-size: 22px; margin-bottom: 5px; color: var(--text); }
+        .timeline-box h5 { font-size: 15px; color: #aaa; margin-bottom: 15px; font-weight: 400; }
+        .timeline-box p { font-size: 15px; color: #777; line-height: 1.6; }
+
+        .certs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; }
+        .cert-card { background: var(--card); border: 1px solid var(--card-border); padding: 30px; border-radius: 18px; position: relative; overflow: hidden; transition: all 0.4s ease; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        .cert-badge { width: 50px; height: 50px; background: rgba(193,18,31,0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--accent); font-size: 20px; font-weight: bold; margin-bottom: 20px; }
+        .cert-card h4 { font-size: 19px; margin-bottom: 8px; color: var(--text); }
+        .cert-card p { font-size: 14px; color: #787878; margin-bottom: 15px; }
+        .cert-issuer { font-size: 12px; color: var(--accent); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+        .cert-card:hover { transform: translateY(-8px); border-color: rgba(193, 18, 31, 0.25); box-shadow: 0 15px 35px rgba(193, 18, 31, 0.1); }
+
+        /* PROJECT LIST SHOWCASE */
+        .project-showcase{ background:var(--bg); }
+        .project-list { display: flex; flex-direction: column; gap: 60px; max-width: 1200px; margin: 0 auto; }
+        .project-item { display: flex; align-items: center; justify-content: center; gap: 50px; }
+        .project-item:nth-child(even) { flex-direction: row-reverse; }
+        
+        /* SLIDER CSS */
+        .slider{ width: 550px; height: 380px; background:var(--accent); position:relative; overflow:hidden; border-radius:20px; flex-shrink:0; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .slider img{ width:100%; height:100%; object-fit:cover; cursor: pointer; transition: 0.3s; }
+        .slider img:hover { opacity: 0.9; }
+        
+        .image-count{ position:absolute; top:15px; right:15px; background:rgba(0,0,0,.6); color:white; padding:6px 14px; border-radius:30px; font-size:14px; z-index: 5; }
+        .fullscreen-btn { position: absolute; top: 15px; left: 15px; background: rgba(0,0,0,.6); border: none; color: white; padding: 6px 12px; border-radius: 30px; font-size: 13px; cursor: pointer; z-index: 5; transition: .3s; }
+        .fullscreen-btn:hover { background: var(--accent); }
+        .arrow{ position:absolute; top:50%; transform:translateY(-50%); background:none; border:none; font-size:50px; color:white; cursor:pointer; transition:.3s; text-shadow: 0 0 10px rgba(0,0,0,0.5); z-index: 5; }
+        .arrow:hover{ scale:1.2; color: var(--pink); }
+        .left{ left:20px; }
+        .right{ right:20px; }
+        
+        .project-info{ flex-grow: 1; max-width: 550px; }
+        .project-info h1{ font-size:45px; margin-bottom:15px; font-family:serif; }
+        .typing-text{ font-size:18px; line-height:30px; min-height:90px; margin-bottom:25px; font-family:serif; border-right:3px solid var(--accent); width:fit-content; padding-right:5px; opacity: 0; }
+        .typing-text.start-typing { opacity: 1; animation:blink .7s infinite; }
+        @keyframes blink{ 50%{ border-color:transparent; } }
+        
+        /* Project Footer Controls Group */
+        .project-meta-group {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-top: 5px;
+        }
+        .tags{ display:flex; gap:12px; flex-wrap:wrap; }
+        .tags span{ background:var(--accent); padding:6px 16px; border-radius:8px; font-size:14px; color:white; font-weight: 500; }
+        
+        /* PREMIUM EXTERNAL PROJECT LINK BUTTON */
+        .project-link-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text);
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 600;
+            width: fit-content;
+            transition: color 0.3s ease;
+            position: relative;
+            padding-bottom: 4px;
+        }
+        .project-link-btn::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            transition: width 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        .project-link-btn svg {
+            width: 14px;
+            height: 14px;
+            fill: var(--text);
+            transition: fill 0.3s ease, transform 0.3s ease;
+        }
+        .project-link-btn:hover {
+            color: var(--accent);
+        }
+        .project-link-btn:hover::after {
+            width: 100%;
+        }
+        .project-link-btn:hover svg {
+            fill: var(--accent);
+            transform: translate(2px, -2px);
+        }
+        
+        /* CONTACT GRID WITH SVG ICONS */
+        .contact-box { 
+            background: var(--card); padding: 50px; border-radius: 25px; border: 1px solid var(--card-border); max-width: 750px; margin: 0 auto; backdrop-filter: blur(10px); box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+        }
+        .contact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-top: 10px; }
+        .contact-item-link { display: flex; align-items: center; gap: 15px; background: rgba(0, 0, 0, 0.15); border: 1px solid rgba(255, 255, 255, 0.02); padding: 18px 22px; border-radius: 16px; color: var(--text); text-decoration: none; font-size: 15px; font-weight: 400; transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1); }
+        .contact-icon { width: 24px; height: 24px; fill: var(--accent); flex-shrink: 0; transition: transform 0.3s ease; }
+        .contact-item-link span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .contact-item-link:hover { transform: translateY(-5px); background: rgba(193, 18, 31, 0.05); border-color: rgba(193, 18, 31, 0.25); box-shadow: 0 10px 20px rgba(193, 18, 31, 0.1); color: var(--pink); }
+        .contact-item-link:hover .contact-icon { transform: scale(1.15); }
+        
+        /* FOOTER */
+        footer{ text-align:center; padding:30px; background:var(--second); }
+        
+        /* RESPONSIVE DESIGN */
+        @media(max-width:900px){
+            nav ul{ display:none; }
+            .hero { flex-direction: column; text-align: center; justify-content: center; padding-top: 140px; }
+            .hero-content { text-align: center; }
+            .hero-content h1{ font-size:48px; }
+            .id-badge-container { top: 0; margin-top: 30px; }
+            body:not(.loading-active) .id-badge-container { animation: slowDropAndSwayEntrance 1.8s ease-out forwards; }
+            .about-box { padding: 40px 25px; }
+            .about-box h3 { font-size: 24px; }
+            .about-details-grid { grid-template-columns: 1fr; gap: 20px; }
+            .timeline { margin-left: 5px; }
+            .project-item, .project-item:nth-child(even){ flex-direction: column; gap: 30px; }
+            .slider{ width:100%; height:280px; }
+            .project-info{ width:100%; }
+            .project-info h1{ font-size:35px; }
+            .typing-text{ font-size:16px; line-height:26px; }
+            #welcome-text { font-size: 22px; }
+        }
+        
+        .skill-tags{
+            margin-top:45px;
+            display:flex;
+            flex-wrap:wrap;
+            justify-content:center;
+            gap:15px;
+        }
+
+        .skill-tags span{
+            padding:12px 22px;
+            background:rgba(193,18,31,0.08);
+            border:1px solid rgba(193,18,31,0.25);
+            border-radius:40px;
+            color:var(--text);
+            font-size:14px;
+            font-weight:500;
+            letter-spacing:.3px;
+            transition:.35s ease;
+            backdrop-filter:blur(8px);
+            cursor:pointer;
+        }
+
+        .skill-tags span:hover{
+            background:var(--accent);
+            color:#fff;
+            transform:translateY(-5px) scale(1.03);
+            box-shadow:0 10px 25px rgba(193,18,31,0.25);
+        }
+    </style>
+</head>
+<body class="loading-active">
+
+    <div id="preloader">
+        <div class="preloader-content">
+            <h1 id="welcome-text"></h1>
+            <div class="preloader-accent-line" id="loader-line"></div>
+        </div>
+    </div>
+
+    <nav>
+        <div class="logo"> PORTFOLIO </div>
+        <ul>
+            <li><a href="#home">Home</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#skills">Skills</a></li>
+            <li><a href="#experience">Journey</a></li>
+            <li><a href="#projects">Projects</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+        <button class="toggle-btn" onclick="toggleMode()"> Mode </button>
+    </nav>
+
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <h1> Hello, I'm <br><span>Paula</span> </h1>
+            <p> Graphic Designer • UI/UX </p>
+        </div>
+
+        <div class="id-badge-container">
+            <div class="id-lanyard">
+                <div class="id-clip"></div>
+            </div>
+            
+            <div class="id-badge">
+                <div class="id-photo-frame">
+                    <img src="paulaaa.png" alt="Paula">
+                </div>
+                <div class="id-name">PAULA</div>
+                <div class="id-role">Creative Designer</div>
+                <div class="id-divider"></div>
+                <div class="id-details">
+                    <p>ID NO: <span>2023-2-02054</span></p>
+                    <p>SEC: <span>IT-302</span></p>
+                </div>
+                <div class="id-barcode">
+                    <div class="thick"></div><div></div><div class="thin"></div><div class="thick"></div><div></div><div class="thin"></div><div class="thick"></div><div></div><div></div><div class="thick"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="reveal">
+        <h2 class="title"> About <span>Me</span></h2>
+        <div class="about-box">
+            <div class="about-header-group">
+                <span class="about-tag">Professional Profile</span>
+                
+                <a href="paulaaa.png" download="Paula_resume.pdf" class="cv-download-btn">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M5 20h14v-2H5v2zm0-10h4V4h6v6h4l-7 7-7-7z"/>
+                    </svg>
+                    Resume
+                </a>
+            </div>
+            
+            <h3>Turning complex ideas into clean, functional, and interactive interfaces.</h3>
+            <p>
+                My name is Paula B. Paulino, and I am a 21-year-old aspiring professional with a strong passion for technology, creativity, and digital innovation. I specialize in UI/UX Design and Front-End Development, where I focus on creating visually appealing, user-friendly, and responsive digital experiences. I enjoy combining creativity with functionality to design interfaces that are both modern and effective for users.
+As a front-end developer, I have experience working on website layouts, interactive user interfaces, and responsive web designs that adapt smoothly across different devices. I am passionate about transforming ideas into engaging digital products through clean design, attention to detail, and creative problem-solving. I also enjoy exploring new trends in web development and continuously improving my technical and design skills to stay updated in the fast-changing world of technology.
+Beyond technical skills, I value teamwork, adaptability, and continuous learning. I am eager to gain more experience, enhance my knowledge, and contribute my creativity and dedication to projects that make a meaningful impact. My goal is to grow as a developer and designer while creating innovative digital solutions that provide excellent user experiences.
+            </p>
+            
+            <div class="about-details-grid">
+                <div class="about-detail-item">
+                    <h4>Core Specializations</h4>
+                    <p>Specialized in UI/UX design, responsive front-end development, interactive web interfaces, and modern digital experience creation with clean and user-focused layouts.</p>
+                </div>
+                <div class="about-detail-item">
+                    <h4>Professional Philosophy</h4>
+                    <p>I believe effective design should combine aesthetics, functionality, and simplicity. My goal is to create seamless, visually engaging, and accessible experiences for every user.</p>
+                </div>
+                <div class="about-detail-item">
+                    <h4>Current Focus</h4>
+                    <p>Currently enhancing my skills in advanced UI/UX systems, responsive web technologies, interactive animations, and modern front-end development practices.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+   <section id="skills" class="reveal">
+    <h2 class="title"> Core <span>Skills</span></h2>
+
+    <div class="skills-container">
+
+        <div class="skill-card">
+            <div class="skill-icon-wrap">&lt;/&gt;</div>
+            <h3>Front-End Development</h3>
+            <p>
+                Creating responsive, modern, and interactive websites with
+                clean layouts, smooth animations, and user-friendly experiences.
+            </p>
+        </div>
+
+        <div class="skill-card">
+            <div class="skill-icon-wrap">UI</div>
+            <h3>UI/UX Design</h3>
+            <p>
+                Designing visually engaging interfaces focused on usability,
+                accessibility, and seamless user interaction.
+            </p>
+        </div>
+
+        <div class="skill-card">
+            <div class="skill-icon-wrap">Fg</div>
+            <h3>Figma & Prototyping</h3>
+            <p>
+                Developing wireframes, interactive prototypes, and modern
+                interface concepts for responsive digital products.
+            </p>
+        </div>
+
+        <div class="skill-card">
+            <div class="skill-icon-wrap">Ps</div>
+            <h3>Graphic & Visual Design</h3>
+            <p>
+                Creating creative visual assets, social media content,
+                branding materials, and professional digital layouts
+                using Canva and Photoshop.
+            </p>
+        </div>
+
+    </div>
+
+    <div class="skill-tags">
+        <span>UI/UX Design</span>
+        <span>Front-End Development</span>
+        <span>Figma</span>
+        <span>Canva</span>
+        <span>Adobe Photoshop</span>
+        <span>HTML & CSS</span>
+        <span>JavaScript</span>
+        <span>Responsive Design</span>
+        <span>Wireframing</span>
+        <span>Prototyping</span>
+        <span>Visual Design</span>
+        <span>Branding Design</span>
+        <span>Web Animation</span>
+        <span>Creative Editing</span>
+    </div>
+</section>
+
+    <section id="experience" class="xp-cert-section reveal">
+        <h2 class="title"> My <span>Journey</span></h2>
+        
+        <div class="toggle-container">
+            <div class="slider-pill" id="tabSlider"></div>
+            <button class="toggle-tab-btn active" id="xpBtn" onclick="switchTab('experience')">My Experience</button>
+            <button class="toggle-tab-btn" id="certBtn" onclick="switchTab('certifications')">Certifications</button>
+        </div>
+
+   <div class="content-panel active-panel" id="experiencePanel">
+    <div class="timeline">
+        <div class="timeline-item">
+            <div class="timeline-date">2025 - Present</div>
+            <div class="timeline-box">
+                <h4>Paupau Wheels</h4>
+                <h5>Customer Support Representative</h5>
+                <p>Manages the official social media platform, promptly responding to customer inquiries and providing accurate details regarding vehicle rentals. Responsibilities include coordinating booking schedules to efficiently manage available slots and deliver a seamless client experience.</p>
+            </div>
+        </div>
+        
+        <div class="timeline-item">
+            <div class="timeline-date">2024 - Present</div>
+            <div class="timeline-box">
+                <h4>Sip n' Bond</h4>
+                <h5>Graphic Designer</h5>
+                <p>Develops and updates menu layouts, promotional posters, and marketing collateral. Provides bespoke design solutions by customizing visual assets based on specific themes and client preferences from concept to final execution.</p>
+            </div>
+        </div>
+
+        <div class="timeline-item">
+            <div class="timeline-date">2022 - Present</div>
+            <div class="timeline-box">
+                <h4>Glammee Beauty Salon and Spa</h4>
+                <h5>Graphic Designer</h5>
+                <p>Conceptualizes and designs visually appealing promotional posters, banners, and digital assets to enhance brand visibility. Collaborates with management to produce engaging content for social media campaigns while maintaining strict branding guidelines.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+        <div class="content-panel" id="certificationsPanel">
+            <div class="certs-grid">
+                <div class="cert-card">
+                    <div class="cert-badge">★</div>
+                    <h4>Ganda lang</h4>
+                    <p>Meron na poko diko lang mahanap.</p>
+                    <div class="cert-issuer">Interaction Design Org</div>
+                </div>
+                <div class="cert-card">
+                    <div class="cert-badge">🛡</div>
+                    <h4>Best in Python</h4>
+                    <p>Charot lang, bobo ako</p>
+                    <div class="cert-issuer">InfoSec Alliance</div>
+                </div>
+                <div class="cert-card">
+                    <div class="cert-badge">⚙</div>
+                    <h4>NEBRAN CERTIFICATION</h4>
+                    <p> WE LOVE U SIR NEBRAN</p>
+                    <div class="cert-issuer">Tech Academy Global</div>
+                </div>
+                <div class="cert-card">
+                    <div class="cert-badge">⚙</div>
+                    <h4>Wala nako maisip</h4>
+                    <p> WE LOVE U SIR NEBRAN</p>
+                    <div class="cert-issuer">Tech Academy Global</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="project-showcase reveal" id="projects">
+        <h2 class="title"> Featured <span>Projects</span></h2>
+        <div class="project-list" id="projectListContainer"></div>
+    </section>
+
+    <section id="contact" class="reveal">
+        <h2 class="title"> Let's <span>Connect</span></h2>
+        <div class="contact-box">
+            <div class="contact-grid">
+                <a href="mailto:paulapaulino2005@gmail.com" class="contact-item-link">
+                    <svg class="contact-icon" viewBox="0 0 24 24">
+                        <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+                    </svg>
+                    <span>paulapaulino2005@gmail.com</span>
+                </a>
+
+                <a href="https://www.instagram.com/oyeperra_/" target="_blank" class="contact-item-link">
+                    <svg class="contact-icon" viewBox="0 0 24 24">
+                        <path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8A3.6 3.6 0 0 0 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6A3.6 3.6 0 0 0 16.4 4H7.6m4.4 3.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9m0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5m4.75-.25a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5z"/>
+                    </svg>
+                    <span>@oyeperra_</span>
+                </a>
+
+                <a href="https://www.facebook.com/oyeperra" target="_blank" class="contact-item-link">
+                    <svg class="contact-icon" viewBox="0 0 24 24">
+                        <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c4.56-.93 8-4.96 8-9.85z"/>
+                    </svg>
+                    <span>Paula Paulino</span>
+                </a>
+
+                <a href="tel:+639123456789" class="contact-item-link">
+                    <svg class="contact-icon" viewBox="0 0 24 24">
+                        <path d="M6.62 10.79a15.15 15.15 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+                    </svg>
+                    <span>+63 912 345 6789</span>
+                </a>
+
+                <a href="https://t.me/yourusername" target="_blank" class="contact-item-link">
+                    <svg class="contact-icon" viewBox="0 0 24 24">
+                        <path d="M9.78 18.65l.28-4.28 7.68-7.05c.34-.31-.07-.48-.52-.17L7.55 12.1 3.4 10.78c-.9-.3-.92-.9.19-1.33l16.2-6.32c.75-.28 1.4.17 1.15 1.16l-2.75 13.15c-.2 1-.8 1.25-1.63.78l-4.25-3.17-2.04 2c-.23.23-.42.42-.85.42z"/>
+                    </svg>
+                    <span>Paula Paulino</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        © 2026 Paula Portfolio | All Rights Reserved
+    </footer>
+
+    <script>
+        /* PRELOADER TYPING ANIMATION & TRANSITION */
+        window.addEventListener('DOMContentLoaded', () => {
+            const welcomeText = "Welcome to my Pretty Portfolio";
+            const textContainer = document.getElementById('welcome-text');
+            const loaderLine = document.getElementById('loader-line');
+            const preloader = document.getElementById('preloader');
+            let charIndex = 0;
+
+            // Start modern custom typing script
+            function typeLoadingText() {
+                if (charIndex < welcomeText.length) {
+                    textContainer.innerHTML += welcomeText.charAt(charIndex);
+                    charIndex++;
+                    // Custom width tracking to enable standard text selection glow
+                    textContainer.style.width = 'fit-content';
+                    setTimeout(typeLoadingText, 50); 
+                } else {
+                    // Start bar loading animation after typing is done
+                    loaderLine.style.width = '250px';
+                    setTimeout(() => {
+                        preloader.classList.add('fade-out');
+                        document.body.classList.remove('loading-active');
+                    }, 1500);
+                }
+            }
+            
+            // Minor execution delay for system preparation
+            setTimeout(typeLoadingText, 400);
+        });
+
+        /* DARK LIGHT MODE */
+        function toggleMode(){
+            document.body.classList.toggle("light-mode");
+        }
+
+        /* TOGGLE LOGIC FOR EXPERIENCES AND CERTIFICATIONS */
+        function switchTab(type) {
+            const xpBtn = document.getElementById('xpBtn');
+            const certBtn = document.getElementById('certBtn');
+            const slider = document.getElementById('tabSlider');
+            const xpPanel = document.getElementById('experiencePanel');
+            const certPanel = document.getElementById('certificationsPanel');
+
+            if (type === 'experience') {
+                xpBtn.classList.add('active');
+                certBtn.classList.remove('active');
+                slider.style.transform = 'translateX(0px)';
+                slider.style.width = xpBtn.offsetWidth + 'px';
+                certPanel.classList.remove('active-panel');
+                setTimeout(() => { xpPanel.classList.add('active-panel'); }, 150);
+            } else {
+                certBtn.classList.add('active');
+                xpBtn.classList.remove('active');
+                slider.style.transform = `translateX(${xpBtn.offsetWidth}px)`;
+                slider.style.width = certBtn.offsetWidth + 'px';
+                xpPanel.classList.remove('active-panel');
+                setTimeout(() => { certPanel.classList.add('active-panel'); }, 150);
+            }
+        }
+
+        window.addEventListener('load', () => {
+            const xpBtn = document.getElementById('xpBtn');
+            if(xpBtn) {
+                document.getElementById('tabSlider').style.width = xpBtn.offsetWidth + 'px';
+            }
+        });
+
+        /* SCROLL REVEAL JAVASCRIPT INJECTION */
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if(entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, { threshold: 0.15 });
+
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        /* DATA PROJECTS ARRAY WITH LINKS */
+        const projects = [
+            {
+                images: ["intern1.png", "intern2.png", "intern3.png", "intern4.png"],
+                title: "Interncare",
+                info: "InternCare is a comprehensive platform designed to simplify how internships are monitored, evaluated, and documented. Our mission is to help schools, supervisors, and students stay connected and informed through an organized, transparent, and efficient digital system.Discover how InternCare transforms the entire internship journey into a smooth, guided process.",
+                type: "Web App",
+                year: "2025",
+                link: "#"
+            },
+            {
+                images: ["veritas1.png", "veritas2.png", "veritas3.png", "veritas4.png", "veritas5.png"],
+                title: "Veritas: Trial In Motion",
+                info: "Drive, protect, and survive in a high-stakes tactical escort game where you must guide the only witness of a high-profile crime to the courthouse against the city’s most powerful elite.",
+                type: "Unity",
+                year: "2026",
+                link: "#"
+            },
+            {
+                images: ["glam1.png"],
+                title: "Glammee Beauty Salon and Spa",
+                info: "Elevating the visual identity of a premier beauty salon and spa. Responsibilities include designing aesthetic social media layouts, seasonal promotional posters, and customized service price lists to drive bookings and enhance brand recall.",
+                type: "Website",
+                year: "2023",
+                link: "#"
+            },
+            {
+                images: ["bb1.png"],
+                title: "BonAilee's Bakes",
+                info: "BonAilee's Bakes Application is a shopping application like Shopee and Lazada where customers can order delicacies from the application. Customers can buy the products with our built-in buying system where you can pay your products digitally, as well as being able to contact the owners of the company in case there's any concerns or needing a specific request for their orders.",
+                type: "Mobile App",
+                year: "2023",
+                link: "#"
+            }
+        ];
+
+        let sliderStates = [];
+
+        /* RENDER PROJECTS TO HTML WITH VIEW WEBSITE LINK */
+        const container = document.getElementById("projectListContainer");
+        
+        projects.forEach((proj, index) => {
+            sliderStates.push(0);
+
+            const projectHTML = `
+                <div class="project-item" id="project-item-${index}">
+                    <div class="slider" id="slider-${index}">
+                        <img id="slide-${index}" src="${proj.images[0]}" alt="${proj.title}">
+                        <button class="fullscreen-btn" onclick="openFullscreen(${index})">⛶ Fullscreen</button>
+                        <div class="image-count">
+                            <span id="count-${index}">1</span>/${proj.images.length}
+                        </div>
+                        ${proj.images.length > 1 ? `
+                            <button class="arrow left" onclick="changeSlide(${index}, -1)"> < </button>
+                            <button class="arrow right" onclick="changeSlide(${index}, 1)"> > </button>
+                        ` : ''}
+                    </div>
+                    <div class="project-info">
+                        <h1>${proj.title}</h1>
+                        <p class="typing-text" id="typing-${index}" data-info="${proj.info}"></p>
+                        
+                        <div class="project-meta-group">
+                            <div class="tags">
+                                <span>${proj.type}</span>
+                                <span>${proj.year}</span>
+                            </div>
+                            
+                            <a href="${proj.link}" target="_blank" class="project-link-btn">
+                                View Website 
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M5 5h7V3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7H5V5zm16-2h-7v2h4.59L8.12 15.46l1.41 1.41L20 6.41V11h2V3z"/>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.innerHTML += projectHTML;
+        });
+
+        /* SLIDER CONTROLLER PER PROJECT */
+        function changeSlide(projIndex, direction) {
+            const proj = projects[projIndex];
+            let currentImgIndex = sliderStates[projIndex];
+            currentImgIndex += direction;
+            if(currentImgIndex >= proj.images.length) currentImgIndex = 0;
+            if(currentImgIndex < 0) currentImgIndex = proj.images.length - 1;
+            sliderStates[projIndex] = currentImgIndex;
+            document.getElementById(`slide-${projIndex}`).src = proj.images[currentImgIndex];
+            document.getElementById(`count-${projIndex}`).innerText = currentImgIndex + 1;
+        }
+
+        /* FULLSCREEN OPTION FUNCTION */
+        function openFullscreen(projIndex) {
+            const imgElement = document.getElementById(`slide-${projIndex}`);
+            if (imgElement.requestFullscreen) imgElement.requestFullscreen();
+            else if (imgElement.webkitRequestFullscreen) imgElement.webkitRequestFullscreen();
+            else if (imgElement.msRequestFullscreen) imgElement.msRequestFullscreen();
+        }
+
+        /* TYPING ANIMATION CORE FUNCTION */
+        let animatedProjects = new Set();
+        function startTypingAnimation(entryId, textElement, text) {
+            if (animatedProjects.has(entryId)) return;
+            animatedProjects.add(entryId);
+            textElement.classList.add('start-typing');
+            let i = 0;
+            textElement.innerHTML = "";
+            let interval = setInterval(() => {
+                if (i < text.length) {
+                    textElement.innerHTML += text.charAt(i);
+                    i++;
+                } else {
+                    clearInterval(interval);
+                }
+            }, 30);
+        }
+
+        /* HOVER LOGIC PER PROJECT CARD */
+        document.querySelectorAll('.project-item').forEach(item => {
+            item.addEventListener('mouseenter', () => {
+                const typingTarget = item.querySelector('.typing-text');
+                const textToType = typingTarget.getAttribute('data-info');
+                startTypingAnimation(item.id, typingTarget, textToType);
+            });
+        });
+    </script>
+</body>
+</html>
